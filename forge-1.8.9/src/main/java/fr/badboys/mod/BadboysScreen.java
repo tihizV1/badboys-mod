@@ -5,17 +5,18 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Menu Badboys (Shift droit) : sidebar, recherche, cartes avec interrupteurs. Les modules HUD se déplacent à la souris hors du menu. */
 public class BadboysScreen extends GuiScreen {
-    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Profil" };
+    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Profil" };
     private static final int BG = 0xF00B0818, SIDE = 0xF2100C24, CARD = 0xFF171231, ACC = 0xFF8B3DFF, ACC_D = 0xFF5B21B6,
         BORDER = 0xFF6D2BD9, MUTE = 0xFF9A93C4, WHITE = 0xFFFFFFFF;
 
-    private int tab, px, py, pw, ph;
+    private int tab, px, py, pw, ph, scroll;
     private GuiTextField search;
     private Module dragging;
     private int ddx, ddy;
@@ -39,20 +40,25 @@ public class BadboysScreen extends GuiScreen {
 
     private List<Module> visible() {
         List<Module> out = new ArrayList<Module>();
-        if (tab == 3) return out;
+        if (tab == 4) return out;
         String q = search == null ? "" : search.getText().toLowerCase();
         for (Module m : Modules.ALL) {
             if (tab == 1 && !m.hud) continue;
             if (tab == 2 && !m.cat.equals("Visuels")) continue;
+            if (tab == 3 && !m.cat.equals("Combat")) continue;
             if (q.length() > 0 && !m.name.toLowerCase().contains(q)) continue;
             out.add(m);
         }
         return out;
     }
 
+    private int perPage() { return Math.max(1, (ph - 92) / 46); }
+
     private int[] card(int i) {
+        int row = i / 2 - scroll;
+        if (row < 0 || row >= perPage()) return null;
         int cw = (pw - 120 - 14 - 8) / 2;
-        return new int[] { px + 120 + (i % 2) * (cw + 8), py + 84 + (i / 2) * 46, cw, 38 };
+        return new int[] { px + 120 + (i % 2) * (cw + 8), py + 84 + row * 46, cw, 38 };
     }
 
     private static boolean in(int mx, int my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
@@ -82,13 +88,13 @@ public class BadboysScreen extends GuiScreen {
         search.drawTextBox();
         if (search.getText().length() == 0 && !search.isFocused()) text("Rechercher un mod...", px + 126, py + 18, 0xFF6E6896);
 
-        if (tab == 3) {
+        if (tab == 4) {
             text("Pseudo : " + Minecraft.getMinecraft().getSession().getUsername(), px + 120, py + 90, WHITE);
             text("BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
         } else {
             List<Module> v = visible();
             for (int i = 0; i < v.size(); i++) {
-                int[] r = card(i); Module m = v.get(i);
+                int[] r = card(i); if (r == null) continue; Module m = v.get(i);
                 Gui.drawRect(r[0], r[1], r[0] + r[2], r[1] + r[3], CARD);
                 border(r[0], r[1], r[2], r[3], 0xFF2A2250);
                 Gui.drawRect(r[0] + 6, r[1] + 8, r[0] + 28, r[1] + 30, ACC_D);
@@ -100,6 +106,7 @@ public class BadboysScreen extends GuiScreen {
                 Gui.drawRect(m.enabled ? tx + 16 : tx + 2, ty + 2, m.enabled ? tx + 26 : tx + 12, ty + 12, WHITE);
             }
         }
+        if ((visible().size() + 1) / 2 > perPage()) text("Molette : defiler", px + pw - 110, py + ph - 14, MUTE);
         int hy = py + ph + 8 < height - 10 ? py + ph + 8 : py - 12;
         drawCenteredString(fontRendererObj, "Glisse les elements du HUD (hors du menu) pour les deplacer", width / 2, hy, 0xFFB9B3DC);
     }
@@ -110,11 +117,11 @@ public class BadboysScreen extends GuiScreen {
         if (b == 0) {
             if (in(mx, my, px + pw - 38, py + 12, 24, 20)) { mc.displayGuiScreen(null); return; }
             if (in(mx, my, px, py, pw, ph)) {
-                for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; return; }
+                for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; scroll = 0; return; }
                 List<Module> v = visible();
                 for (int i = 0; i < v.size(); i++) {
                     int[] r = card(i);
-                    if (in(mx, my, r[0], r[1], r[2], r[3])) {
+                    if (r != null && in(mx, my, r[0], r[1], r[2], r[3])) {
                         Module m = v.get(i);
                         m.enabled = !m.enabled;
                         if (!m.enabled) m.onDisable(mc);
@@ -133,6 +140,16 @@ public class BadboysScreen extends GuiScreen {
     }
 
     @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int d = Mouse.getEventDWheel();
+        if (d != 0) {
+            int rows = (visible().size() + 1) / 2;
+            scroll = Math.max(0, Math.min(Math.max(0, rows - perPage()), scroll - (d > 0 ? 1 : -1)));
+        }
+    }
+
+    @Override
     protected void mouseClickMove(int mx, int my, int b, long time) {
         if (dragging != null) {
             dragging.x = Math.max(0, Math.min(width - dragging.w, mx - ddx));
@@ -148,7 +165,7 @@ public class BadboysScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char ch, int key) throws IOException {
-        if (search.isFocused() && key != Keyboard.KEY_ESCAPE) { search.textboxKeyTyped(ch, key); return; }
+        if (search.isFocused() && key != Keyboard.KEY_ESCAPE) { search.textboxKeyTyped(ch, key); scroll = 0; return; }
         super.keyTyped(ch, key);
     }
 

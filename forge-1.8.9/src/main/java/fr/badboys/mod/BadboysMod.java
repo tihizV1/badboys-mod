@@ -14,10 +14,14 @@ import org.lwjgl.input.Keyboard;
 public class BadboysMod {
     public static final KeyBinding MENU_KEY = new KeyBinding("Menu Badboys", Keyboard.KEY_RSHIFT, "Badboys");
 
+    public static final KeyBinding ZOOM_KEY = new KeyBinding("Zoom Badboys", Keyboard.KEY_C, "Badboys");
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent e) {
         Config.load();
         ClientRegistry.registerKeyBinding(MENU_KEY);
+        ClientRegistry.registerKeyBinding(ZOOM_KEY);
+        MinecraftForge.EVENT_BUS.register(new Combat());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Hud());
     }
@@ -28,6 +32,7 @@ public class BadboysMod {
         Minecraft mc = Minecraft.getMinecraft();
         if (MENU_KEY.isPressed()) mc.displayGuiScreen(new BadboysScreen());
         if (mc.thePlayer == null) return;
+        Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }
 }

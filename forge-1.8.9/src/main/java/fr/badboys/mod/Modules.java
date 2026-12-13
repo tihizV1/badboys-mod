@@ -2,6 +2,15 @@ package fr.badboys.mod;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.settings.KeyBinding;
+import org.lwjgl.opengl.Display;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +18,7 @@ import java.util.List;
 public class Modules {
     public static final List<Module> ALL = new ArrayList<Module>();
     private static float prevGamma = -1f;
+    private static float prevFov = -1f;
 
     static void box(Minecraft mc, Module m, String text) {
         int w = mc.fontRendererObj.getStringWidth(text) + 10;
@@ -46,11 +56,111 @@ public class Modules {
             }
         });
         ALL.add(new Module("sprint", "Sprint Toggle", "Toggle le sprint", "Mouvement", true, true, 90, 10) {
+            private boolean forced;
+            // On "appuie" la touche sprint au lieu de forcer l'état du joueur : le jeu gère lui-même
+            // l'arrêt du sprint après un coup, donc plus de retour en arrière (désynchro serveur).
             @Override public void tick(Minecraft mc) {
-                if (mc.thePlayer != null && mc.gameSettings.keyBindForward.isKeyDown() && !mc.thePlayer.isSneaking()
-                    && !mc.thePlayer.isCollidedHorizontally && mc.thePlayer.getFoodStats().getFoodLevel() > 6) mc.thePlayer.setSprinting(true);
+                if (mc.thePlayer == null) return;
+                int code = mc.gameSettings.keyBindSprint.getKeyCode();
+                if (mc.gameSettings.keyBindForward.isKeyDown() && !mc.thePlayer.isSneaking()) { KeyBinding.setKeyBindState(code, true); forced = true; }
+                else if (forced) { KeyBinding.setKeyBindState(code, false); forced = false; }
             }
+            @Override public void onDisable(Minecraft mc) { if (forced) { KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), false); forced = false; } }
             @Override public void draw(Minecraft mc) { box(mc, this, mc.thePlayer.isSprinting() ? "[Sprinting (Toggled)]" : "[Sprint Toggle]"); }
+        });
+
+        ALL.add(new Module("armor", "Armor Status", "Armure et durabilité", "HUD", true, false, 10, 150) {
+            @Override public void draw(Minecraft mc) {
+                int yy = y;
+                RenderHelper.enableGUIStandardItemLighting();
+                for (int i = 3; i >= 0; i--) {
+                    ItemStack s = mc.thePlayer.inventory.armorInventory[i];
+                    if (s == null) continue;
+                    mc.getRenderItem().renderItemAndEffectIntoGUI(s, x, yy);
+                    if (s.getMaxDamage() > 0) mc.fontRendererObj.drawStringWithShadow(String.valueOf(s.getMaxDamage() - s.getItemDamage()), x + 20, yy + 4, 0xFFFFFFFF);
+                    yy += 18;
+                }
+                RenderHelper.disableStandardItemLighting();
+                w = 60; h = Math.max(18, yy - y);
+            }
+        });
+        ALL.add(new Module("potions", "Potion Effects", "Effets actifs et durée", "HUD", true, false, 10, 230) {
+            @Override public void draw(Minecraft mc) {
+                int yy = y;
+                for (PotionEffect e : mc.thePlayer.getActivePotionEffects()) {
+                    mc.fontRendererObj.drawStringWithShadow(I18n.format(e.getEffectName()) + " " + (e.getAmplifier() + 1) + " (" + Potion.getDurationString(e) + ")", x, yy, 0xFFD7B8FF);
+                    yy += 11;
+                }
+                w = 120; h = Math.max(12, yy - y);
+            }
+        });
+        ALL.add(new Module("ping", "Ping", "Ta latence en ms", "HUD", true, false, 220, 10) {
+            @Override public void draw(Minecraft mc) {
+                NetworkPlayerInfo info = mc.getNetHandler() == null ? null : mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
+                box(mc, this, (info == null ? 0 : info.getResponseTime()) + " ms");
+            }
+        });
+        ALL.add(new Module("direction", "Direction", "Point cardinal", "HUD", true, false, 220, 30) {
+            @Override public void draw(Minecraft mc) {
+                String d = mc.thePlayer.getHorizontalFacing().getName();
+                box(mc, this, "Direction : " + (d.equals("north") ? "Nord" : d.equals("south") ? "Sud" : d.equals("east") ? "Est" : "Ouest"));
+            }
+        });
+        ALL.add(new Module("items", "Item Counter", "Pommes, perles, flèches", "HUD", true, false, 220, 90) {
+            @Override public void draw(Minecraft mc) {
+                int ga = 0, ep = 0, ar = 0;
+                for (ItemStack s : mc.thePlayer.inventory.mainInventory) {
+                    if (s == null) continue;
+                    if (s.getItem() == Items.golden_apple) ga += s.stackSize;
+                    else if (s.getItem() == Items.ender_pearl) ep += s.stackSize;
+                    else if (s.getItem() == Items.arrow) ar += s.stackSize;
+                }
+                box(mc, this, "Pommes " + ga + " | Perles " + ep + " | Fleches " + ar);
+            }
+        });
+        ALL.add(new Module("reach", "Reach Display", "Distance du dernier coup", "Combat", true, false, 220, 50) {
+            @Override public void draw(Minecraft mc) { box(mc, this, "Reach : " + String.format("%.2f", Combat.reach)); }
+        });
+        ALL.add(new Module("combo", "Combo Counter", "Coups consécutifs", "Combat", true, false, 220, 70) {
+            @Override public void draw(Minecraft mc) { box(mc, this, "Combo : " + Combat.combo); }
+        });
+        ALL.add(new Module("hitboxes", "Hitboxes", "Affiche les hitboxes", "Combat", false, false, 0, 0) {
+            @Override public void tick(Minecraft mc) { mc.getRenderManager().setDebugBoundingBox(true); }
+            @Override public void onDisable(Minecraft mc) { mc.getRenderManager().setDebugBoundingBox(false); }
+        });
+        ALL.add(new Module("zoom", "Zoom", "Maintiens C pour zoomer", "Visuels", false, false, 0, 0) {
+            @Override public void tick(Minecraft mc) {
+                if (BadboysMod.ZOOM_KEY.isKeyDown()) {
+                    if (prevFov < 0) prevFov = mc.gameSettings.fovSetting;
+                    mc.gameSettings.fovSetting = 30f;
+                } else onDisable(mc);
+            }
+            @Override public void onDisable(Minecraft mc) {
+                if (prevFov >= 0) { mc.gameSettings.fovSetting = prevFov; prevFov = -1f; }
+            }
+        });
+        ALL.add(new Module("time", "Time Changer", "Jour permanent", "Visuels", false, false, 0, 0) {
+            @Override public void tick(Minecraft mc) { if (mc.theWorld != null) mc.theWorld.setWorldTime(6000L); }
+        });
+        ALL.add(new Module("noweather", "Sans pluie", "Désactive pluie et orage", "Visuels", false, false, 0, 0) {
+            @Override public void tick(Minecraft mc) { if (mc.theWorld != null) { mc.theWorld.setRainStrength(0f); mc.theWorld.setThunderStrength(0f); } }
+        });
+        ALL.add(new Module("boost", "PvP Fluide", "FPS max, sans vsync ni bobbing", "Combat", false, true, 0, 0) {
+            private boolean applied;
+            @Override public void tick(Minecraft mc) {
+                if (applied) return;
+                mc.gameSettings.limitFramerate = 260;          // 260 = illimité
+                mc.gameSettings.enableVsync = false; Display.setVSyncEnabled(false);   // moins de latence
+                mc.gameSettings.viewBobbing = false;           // visée plus stable
+                applied = true;
+            }
+            @Override public void onDisable(Minecraft mc) {
+                if (!applied) return;
+                mc.gameSettings.limitFramerate = 120;
+                mc.gameSettings.enableVsync = true; Display.setVSyncEnabled(true);
+                mc.gameSettings.viewBobbing = true;
+                applied = false;
+            }
         });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(Minecraft mc) {
