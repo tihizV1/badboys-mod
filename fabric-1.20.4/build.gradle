@@ -1,4 +1,4 @@
-plugins { id 'fabric-loom' version '1.5-SNAPSHOT' }
+plugins { id 'fabric-loom' version '1.6-SNAPSHOT' }
 version = '0.1.0'
 group = 'fr.badboys'
 base { archivesName = 'badboys-mod' }
