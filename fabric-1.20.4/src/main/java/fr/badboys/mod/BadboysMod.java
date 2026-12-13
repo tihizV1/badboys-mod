@@ -11,7 +11,6 @@ import org.lwjgl.glfw.GLFW;
 
 public class BadboysMod implements ClientModInitializer {
     public static KeyBinding menuKey;
-    private static Double previousGamma;
 
     @Override
     public void onInitializeClient() {
@@ -25,19 +24,6 @@ public class BadboysMod implements ClientModInitializer {
     private static void tick(MinecraftClient mc) {
         while (menuKey.wasPressed()) mc.setScreen(new BadboysScreen());
         if (mc.player == null) return;
-
-        // ToggleSprint : sprint automatique tant que tu avances
-        if (Config.toggleSprint && mc.options.forwardKey.isPressed() && !mc.player.isSneaking()
-            && !mc.player.horizontalCollision && mc.player.getHungerManager().getFoodLevel() > 6) {
-            mc.player.setSprinting(true);
-        }
-        // Fullbright : luminosité max, restaurée quand on désactive
-        if (Config.fullbright) {
-            if (previousGamma == null) previousGamma = mc.options.getGamma().getValue();
-            mc.options.getGamma().setValue(15.0);
-        } else if (previousGamma != null) {
-            mc.options.getGamma().setValue(previousGamma);
-            previousGamma = null;
-        }
+        for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }
 }
