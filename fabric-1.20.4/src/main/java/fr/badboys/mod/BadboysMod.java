@@ -10,13 +10,16 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class BadboysMod implements ClientModInitializer {
-    public static KeyBinding menuKey;
+    public static KeyBinding menuKey, zoomKey;
 
     @Override
     public void onInitializeClient() {
         Config.load();
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "Menu Badboys", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "Badboys"));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "Zoom Badboys", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "Badboys"));
+        Combat.register();
         HudRenderCallback.EVENT.register((ctx, delta) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(BadboysMod::tick);
     }
@@ -24,6 +27,7 @@ public class BadboysMod implements ClientModInitializer {
     private static void tick(MinecraftClient mc) {
         while (menuKey.wasPressed()) mc.setScreen(new BadboysScreen());
         if (mc.player == null) return;
+        Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }
 }

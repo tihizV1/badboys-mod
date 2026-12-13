@@ -9,12 +9,12 @@ import java.util.List;
 
 /** Menu Badboys (Shift droit) : sidebar, recherche, cartes avec interrupteurs. Les modules HUD se déplacent à la souris hors du menu. */
 public class BadboysScreen extends Screen {
-    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Profil" };
+    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Profil" };
     private static final int BG = 0xF00B0818, SIDE = 0xF2100C24, CARD = 0xFF171231, ACC = 0xFF8B3DFF, ACC_D = 0xFF5B21B6,
         BORDER = 0xFF6D2BD9, MUTE = 0xFF9A93C4, WHITE = 0xFFFFFFFF;
     private static final String HINT = "Rechercher un mod...";
 
-    private int tab, px, py, pw, ph;
+    private int tab, px, py, pw, ph, scroll;
     private TextFieldWidget search;
     private Module dragging;
     private int ddx, ddy;
@@ -27,26 +27,31 @@ public class BadboysScreen extends Screen {
         px = (width - pw) / 2; py = (height - ph) / 2;
         search = new TextFieldWidget(textRenderer, px + 120, py + 12, pw - 170, 20, Text.literal("Recherche"));
         search.setSuggestion(HINT);
-        search.setChangedListener(s -> search.setSuggestion(s.isEmpty() ? HINT : ""));
+        search.setChangedListener(s -> { scroll = 0; search.setSuggestion(s.isEmpty() ? HINT : ""); });
         addDrawableChild(search);
     }
 
     private List<Module> visible() {
         List<Module> out = new ArrayList<>();
-        if (tab == 3) return out;
+        if (tab == 4) return out;
         String q = search == null ? "" : search.getText().toLowerCase();
         for (Module m : Modules.ALL) {
             if (tab == 1 && !m.hud) continue;
             if (tab == 2 && !m.cat.equals("Visuels")) continue;
+            if (tab == 3 && !m.cat.equals("Combat")) continue;
             if (!q.isEmpty() && !m.name.toLowerCase().contains(q)) continue;
             out.add(m);
         }
         return out;
     }
 
+    private int perPage() { return Math.max(1, (ph - 92) / 46); }
+
     private int[] card(int i) {
+        int row = i / 2 - scroll;
+        if (row < 0 || row >= perPage()) return null;
         int cw = (pw - 120 - 14 - 8) / 2;
-        return new int[] { px + 120 + (i % 2) * (cw + 8), py + 84 + (i / 2) * 46, cw, 38 };
+        return new int[] { px + 120 + (i % 2) * (cw + 8), py + 84 + row * 46, cw, 38 };
     }
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
@@ -72,14 +77,14 @@ public class BadboysScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, "X", px + pw - 26, py + 18, WHITE);
         c.drawTextWithShadow(textRenderer, tab == 0 ? "Mods populaires" : TABS[tab], px + 120, py + 56, WHITE);
 
-        if (tab == 3) {
+        if (tab == 4) {
             c.drawTextWithShadow(textRenderer, "Pseudo : " + client.getSession().getUsername(), px + 120, py + 90, WHITE);
             c.drawTextWithShadow(textRenderer, "BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
             return;
         }
         List<Module> v = visible();
         for (int i = 0; i < v.size(); i++) {
-            int[] r = card(i); Module m = v.get(i);
+            int[] r = card(i); if (r == null) continue; Module m = v.get(i);
             c.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], CARD);
             c.drawBorder(r[0], r[1], r[2], r[3], 0xFF2A2250);
             c.fill(r[0] + 6, r[1] + 8, r[0] + 28, r[1] + 30, ACC_D);
@@ -90,6 +95,7 @@ public class BadboysScreen extends Screen {
             c.fill(tx, ty, tx + 28, ty + 14, m.enabled ? ACC : 0xFF3A3560);
             c.fill(m.enabled ? tx + 16 : tx + 2, ty + 2, m.enabled ? tx + 26 : tx + 12, ty + 12, WHITE);
         }
+        if ((visible().size() + 1) / 2 > perPage()) c.drawTextWithShadow(textRenderer, "Molette : defiler", px + pw - 110, py + ph - 14, MUTE);
     }
 
     @Override
@@ -104,11 +110,11 @@ public class BadboysScreen extends Screen {
         if (b == 0) {
             if (in(mx, my, px + pw - 38, py + 12, 24, 20)) { close(); return true; }
             if (in(mx, my, px, py, pw, ph)) {
-                for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; return true; }
+                for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; scroll = 0; return true; }
                 List<Module> v = visible();
                 for (int i = 0; i < v.size(); i++) {
                     int[] r = card(i);
-                    if (in(mx, my, r[0], r[1], r[2], r[3])) {
+                    if (r != null && in(mx, my, r[0], r[1], r[2], r[3])) {
                         Module m = v.get(i);
                         m.enabled = !m.enabled;
                         if (!m.enabled) m.onDisable(client);
@@ -124,6 +130,13 @@ public class BadboysScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, b);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double hAmount, double vAmount) {
+        int rows = (visible().size() + 1) / 2;
+        scroll = Math.max(0, Math.min(Math.max(0, rows - perPage()), scroll - (int) Math.signum(vAmount)));
+        return true;
     }
 
     @Override
