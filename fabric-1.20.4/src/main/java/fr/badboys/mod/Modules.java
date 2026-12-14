@@ -24,6 +24,11 @@ public class Modules {
         m.w = w; m.h = 16;
     }
 
+    public static boolean isOn(String id) {
+        for (Module m : ALL) if (m.id.equals(id)) return m.enabled;
+        return false;
+    }
+
     static void key(DrawContext c, MinecraftClient mc, int x, int y, int w, int h, String label, boolean down) {
         c.fill(x, y, x + w, y + h, down ? 0xAA8B3DFF : 0x88000000);
         c.drawCenteredTextWithShadow(mc.textRenderer, label, x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
@@ -160,6 +165,7 @@ public class Modules {
                 applied = false;
             }
         });
+        ALL.add(new Module("nametag", "Logo Nametag", "Couronne devant les pseudos", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(MinecraftClient mc) {
                 if (prevGamma == null) prevGamma = mc.options.getGamma().getValue();
