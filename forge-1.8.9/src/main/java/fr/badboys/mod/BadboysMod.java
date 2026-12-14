@@ -22,6 +22,7 @@ public class BadboysMod {
         ClientRegistry.registerKeyBinding(MENU_KEY);
         ClientRegistry.registerKeyBinding(ZOOM_KEY);
         MinecraftForge.EVENT_BUS.register(new Combat());
+        MinecraftForge.EVENT_BUS.register(new Nametag());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Hud());
     }
