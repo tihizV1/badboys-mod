@@ -10,7 +10,7 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class BadboysMod implements ClientModInitializer {
-    public static KeyBinding menuKey, zoomKey;
+    public static KeyBinding menuKey, zoomKey, freelookKey, waypointKey;
 
     @Override
     public void onInitializeClient() {
@@ -19,6 +19,11 @@ public class BadboysMod implements ClientModInitializer {
             "Menu Badboys", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "Badboys"));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "Zoom Badboys", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "Badboys"));
+        freelookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "Freelook Badboys", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "Badboys"));
+        waypointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "Ajouter un waypoint", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "Badboys"));
+        Waypoints.load();
         Combat.register();
         HudRenderCallback.EVENT.register((ctx, delta) -> Hud.render(ctx));
         ClientTickEvents.END_CLIENT_TICK.register(BadboysMod::tick);
@@ -26,6 +31,8 @@ public class BadboysMod implements ClientModInitializer {
 
     private static void tick(MinecraftClient mc) {
         while (menuKey.wasPressed()) mc.setScreen(new BadboysScreen());
+        Freelook.tick(mc);
+        while (waypointKey.wasPressed()) Waypoints.addHere(mc);
         if (mc.player == null) return;
         Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);

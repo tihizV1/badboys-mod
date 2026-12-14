@@ -9,7 +9,7 @@ import java.util.List;
 
 /** Menu Badboys (Shift droit) : sidebar, recherche, cartes avec interrupteurs. Les modules HUD se déplacent à la souris hors du menu. */
 public class BadboysScreen extends Screen {
-    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Profil" };
+    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Waypoints", "Profil" };
     private static final int BG = 0xF00B0818, SIDE = 0xF2100C24, CARD = 0xFF171231, ACC = 0xFF8B3DFF, ACC_D = 0xFF5B21B6,
         BORDER = 0xFF6D2BD9, MUTE = 0xFF9A93C4, WHITE = 0xFFFFFFFF;
     private static final String HINT = "Rechercher un mod...";
@@ -33,7 +33,7 @@ public class BadboysScreen extends Screen {
 
     private List<Module> visible() {
         List<Module> out = new ArrayList<>();
-        if (tab == 4) return out;
+        if (tab >= 4) return out;
         String q = search == null ? "" : search.getText().toLowerCase();
         for (Module m : Modules.ALL) {
             if (tab == 1 && !m.hud) continue;
@@ -77,7 +77,8 @@ public class BadboysScreen extends Screen {
         c.drawCenteredTextWithShadow(textRenderer, "X", px + pw - 26, py + 18, WHITE);
         c.drawTextWithShadow(textRenderer, tab == 0 ? "Mods populaires" : TABS[tab], px + 120, py + 56, WHITE);
 
-        if (tab == 4) {
+        if (tab == 4) { drawWaypoints(c); return; }
+        if (tab == 5) {
             c.drawTextWithShadow(textRenderer, "Pseudo : " + client.getSession().getUsername(), px + 120, py + 90, WHITE);
             c.drawTextWithShadow(textRenderer, "BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
             return;
@@ -98,6 +99,23 @@ public class BadboysScreen extends Screen {
         if ((visible().size() + 1) / 2 > perPage()) c.drawTextWithShadow(textRenderer, "Molette : defiler", px + pw - 110, py + ph - 14, MUTE);
     }
 
+    private void drawWaypoints(DrawContext c) {
+        int x0 = px + 120, cw = pw - 134;
+        c.fill(px + pw - 132, py + 50, px + pw - 14, py + 68, ACC_D);
+        c.drawCenteredTextWithShadow(textRenderer, "+ Ajouter ici", px + pw - 73, py + 55, WHITE);
+        int max = Math.max(1, (ph - 96) / 24);
+        for (int i = 0; i < Waypoints.LIST.size() && i < max; i++) {
+            Waypoints.Wp p = Waypoints.LIST.get(i);
+            int y = py + 84 + i * 24;
+            c.fill(x0, y, x0 + cw, y + 20, CARD);
+            c.drawBorder(x0, y, cw, 20, 0xFF2A2250);
+            c.drawTextWithShadow(textRenderer, p.name + "  (" + p.x + ", " + p.y + ", " + p.z + ")", x0 + 8, y + 6, WHITE);
+            c.fill(x0 + cw - 22, y + 2, x0 + cw - 2, y + 18, 0xFF5A1A2A);
+            c.drawCenteredTextWithShadow(textRenderer, "X", x0 + cw - 12, y + 6, WHITE);
+        }
+        if (Waypoints.LIST.isEmpty()) c.drawTextWithShadow(textRenderer, "Aucun waypoint. Touche B ou bouton ci-dessus.", x0, py + 90, MUTE);
+    }
+
     @Override
     public void render(DrawContext c, int mx, int my, float d) {
         super.render(c, mx, my, d);
@@ -111,6 +129,13 @@ public class BadboysScreen extends Screen {
             if (in(mx, my, px + pw - 38, py + 12, 24, 20)) { close(); return true; }
             if (in(mx, my, px, py, pw, ph)) {
                 for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; scroll = 0; return true; }
+                if (tab == 4) {
+                    if (in(mx, my, px + pw - 132, py + 50, 118, 18)) { Waypoints.addHere(client); return true; }
+                    int wx = px + 120, wcw = pw - 134;
+                    for (int i = 0; i < Waypoints.LIST.size(); i++)
+                        if (in(mx, my, wx + wcw - 22, py + 84 + i * 24 + 2, 20, 16)) { Waypoints.LIST.remove(i); Waypoints.save(); return true; }
+                    return true;
+                }
                 List<Module> v = visible();
                 for (int i = 0; i < v.size(); i++) {
                     int[] r = card(i);

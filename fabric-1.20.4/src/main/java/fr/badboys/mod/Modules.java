@@ -7,6 +7,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Liste des modules. Pour en ajouter un : copie un bloc ci-dessous. */
@@ -166,6 +167,25 @@ public class Modules {
             }
         });
         ALL.add(new Module("nametag", "Logo Nametag", "Couronne devant les pseudos", "Visuels", false, true, 0, 0) { });
+        ALL.add(new Module("freelook", "Freelook", "Regarde autour (maintiens Alt)", "Visuels", false, false, 0, 0) { });
+        ALL.add(new Module("waypoints", "Waypoints", "Distance et direction (touche B)", "HUD", true, false, 220, 110) {
+            @Override public void draw(DrawContext c, MinecraftClient mc) {
+                double px = mc.player.getX(), pz = mc.player.getZ();
+                float yaw = mc.player.getYaw();
+                List<Waypoints.Wp> l = new ArrayList<>(Waypoints.LIST);
+                l.sort(Comparator.comparingDouble(p -> Math.hypot(p.x + 0.5 - px, p.z + 0.5 - pz)));
+                int yy = y, max = 0;
+                for (int i = 0; i < l.size() && i < 5; i++) {
+                    Waypoints.Wp p = l.get(i);
+                    double dx = p.x + 0.5 - px, dz = p.z + 0.5 - pz;
+                    String s = p.name + "  " + (int) Math.hypot(dx, dz) + "m  " + Waypoints.arrow(dx, dz, yaw);
+                    c.drawTextWithShadow(mc.textRenderer, s, x, yy, 0xFFD7B8FF);
+                    max = Math.max(max, mc.textRenderer.getWidth(s));
+                    yy += 11;
+                }
+                w = Math.max(100, max); h = Math.max(12, yy - y);
+            }
+        });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(MinecraftClient mc) {
                 if (prevGamma == null) prevGamma = mc.options.getGamma().getValue();
