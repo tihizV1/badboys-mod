@@ -43,7 +43,7 @@ public class Hud {
         if (lmb && !lastLmb && mc.currentScreen == null) clicks.addLast(System.currentTimeMillis());
         lastLmb = lmb;
 
-        if (mc.options.debugEnabled && Modules.isOn("nametag")) drawPlayers(c, mc);
+        if (mc.inGameHud.getDebugHud().shouldShowDebugHud() && Modules.isOn("nametag")) drawPlayers(c, mc);
         boolean editing = mc.currentScreen instanceof BadboysScreen;   // menu ouvert : on entoure les modules déplaçables
         for (Module m : Modules.ALL) {
             if (!m.hud || !m.enabled) continue;
