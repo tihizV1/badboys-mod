@@ -12,7 +12,7 @@ import org.lwjgl.opengl.GL11;
 
 /** Dessine la couronne Badboys à gauche du pseudo des joueurs. */
 public class Nametag {
-    private static final ResourceLocation CROWN = new ResourceLocation("badboys", "textures/crown.png");
+    static final ResourceLocation CROWN = new ResourceLocation("badboys", "textures/crown.png");
 
     @SubscribeEvent
     @SuppressWarnings("rawtypes")

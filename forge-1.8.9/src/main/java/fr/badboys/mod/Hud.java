@@ -1,6 +1,10 @@
 package fr.badboys.mod;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.input.Mouse;
@@ -19,6 +23,23 @@ public class Hud {
         return clicks.size();
     }
 
+    /** Avec F3 : liste des joueurs proches avec la couronne Badboys. */
+    private void drawPlayers(Minecraft mc) {
+        ScaledResolution sr = new ScaledResolution(mc);
+        int x = sr.getScaledWidth() - 6, y = sr.getScaledHeight() - 14, n = 0;
+        for (EntityPlayer p : mc.theWorld.playerEntities) {
+            if (n++ >= 12) break;
+            String s = p.getName() + " (" + (int) p.getDistanceToEntity(mc.thePlayer) + "m)";
+            int w = mc.fontRendererObj.getStringWidth(s);
+            mc.fontRendererObj.drawStringWithShadow(s, x - w, y, 0xFFFFFFFF);
+            GlStateManager.enableBlend();
+            GlStateManager.color(1f, 1f, 1f, 1f);
+            mc.getTextureManager().bindTexture(Nametag.CROWN);
+            Gui.drawModalRectWithCustomSizedTexture(x - w - 12, y - 1, 0, 0, 10, 10, 10, 10);
+            y -= 12;
+        }
+    }
+
     @SubscribeEvent
     public void onRender(RenderGameOverlayEvent.Post e) {
         if (e.type != RenderGameOverlayEvent.ElementType.ALL) return;
@@ -28,6 +49,7 @@ public class Hud {
         if (lmb && !lastLmb && mc.currentScreen == null) clicks.addLast(System.currentTimeMillis());
         lastLmb = lmb;
 
+        if (mc.gameSettings.showDebugInfo && Modules.isOn("nametag")) drawPlayers(mc);
         boolean editing = mc.currentScreen instanceof BadboysScreen;
         for (Module m : Modules.ALL) {
             if (!m.hud || !m.enabled) continue;

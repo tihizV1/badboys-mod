@@ -16,11 +16,18 @@ public class BadboysMod {
 
     public static final KeyBinding ZOOM_KEY = new KeyBinding("Zoom Badboys", Keyboard.KEY_C, "Badboys");
 
+    public static final KeyBinding FREELOOK_KEY = new KeyBinding("Freelook Badboys", Keyboard.KEY_LMENU, "Badboys");
+    public static final KeyBinding WAYPOINT_KEY = new KeyBinding("Ajouter un waypoint", Keyboard.KEY_B, "Badboys");
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent e) {
         Config.load();
         ClientRegistry.registerKeyBinding(MENU_KEY);
         ClientRegistry.registerKeyBinding(ZOOM_KEY);
+        ClientRegistry.registerKeyBinding(FREELOOK_KEY);
+        ClientRegistry.registerKeyBinding(WAYPOINT_KEY);
+        Waypoints.load();
+        MinecraftForge.EVENT_BUS.register(new Freelook());
         MinecraftForge.EVENT_BUS.register(new Combat());
         MinecraftForge.EVENT_BUS.register(new Nametag());
         MinecraftForge.EVENT_BUS.register(this);
@@ -32,6 +39,7 @@ public class BadboysMod {
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (MENU_KEY.isPressed()) mc.displayGuiScreen(new BadboysScreen());
+        if (WAYPOINT_KEY.isPressed()) Waypoints.addHere(mc);
         if (mc.thePlayer == null) return;
         Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);

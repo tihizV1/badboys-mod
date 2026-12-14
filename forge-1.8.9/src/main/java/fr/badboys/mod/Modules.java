@@ -12,6 +12,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /** Liste des modules. Pour en ajouter un : copie un bloc ci-dessous. */
@@ -168,6 +170,29 @@ public class Modules {
             }
         });
         ALL.add(new Module("nametag", "Logo Nametag", "Couronne devant les pseudos", "Visuels", false, true, 0, 0) { });
+        ALL.add(new Module("freelook", "Freelook", "Regarde autour (maintiens Alt)", "Visuels", false, false, 0, 0) { });
+        ALL.add(new Module("waypoints", "Waypoints", "Distance et direction (touche B)", "HUD", true, false, 220, 110) {
+            @Override public void draw(Minecraft mc) {
+                final double px = mc.thePlayer.posX, pz = mc.thePlayer.posZ;
+                float yaw = mc.thePlayer.rotationYaw;
+                List<Waypoints.Wp> l = new ArrayList<Waypoints.Wp>(Waypoints.LIST);
+                Collections.sort(l, new Comparator<Waypoints.Wp>() {
+                    public int compare(Waypoints.Wp a, Waypoints.Wp b) {
+                        return Double.compare(Math.hypot(a.x + 0.5 - px, a.z + 0.5 - pz), Math.hypot(b.x + 0.5 - px, b.z + 0.5 - pz));
+                    }
+                });
+                int yy = y, max = 0;
+                for (int i = 0; i < l.size() && i < 5; i++) {
+                    Waypoints.Wp p = l.get(i);
+                    double dx = p.x + 0.5 - px, dz = p.z + 0.5 - pz;
+                    String s = p.name + "  " + (int) Math.hypot(dx, dz) + "m  " + Waypoints.arrow(dx, dz, yaw);
+                    mc.fontRendererObj.drawStringWithShadow(s, x, yy, 0xFFD7B8FF);
+                    max = Math.max(max, mc.fontRendererObj.getStringWidth(s));
+                    yy += 11;
+                }
+                w = Math.max(100, max); h = Math.max(12, yy - y);
+            }
+        });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(Minecraft mc) {
                 if (prevGamma < 0) prevGamma = mc.gameSettings.gammaSetting;

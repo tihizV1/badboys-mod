@@ -12,7 +12,7 @@ import java.util.List;
 
 /** Menu Badboys (Shift droit) : sidebar, recherche, cartes avec interrupteurs. Les modules HUD se déplacent à la souris hors du menu. */
 public class BadboysScreen extends GuiScreen {
-    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Profil" };
+    private static final String[] TABS = { "Mods", "HUD", "Visuels", "Combat", "Waypoints", "Profil" };
     private static final int BG = 0xF00B0818, SIDE = 0xF2100C24, CARD = 0xFF171231, ACC = 0xFF8B3DFF, ACC_D = 0xFF5B21B6,
         BORDER = 0xFF6D2BD9, MUTE = 0xFF9A93C4, WHITE = 0xFFFFFFFF;
 
@@ -40,7 +40,7 @@ public class BadboysScreen extends GuiScreen {
 
     private List<Module> visible() {
         List<Module> out = new ArrayList<Module>();
-        if (tab == 4) return out;
+        if (tab >= 4) return out;
         String q = search == null ? "" : search.getText().toLowerCase();
         for (Module m : Modules.ALL) {
             if (tab == 1 && !m.hud) continue;
@@ -89,6 +89,8 @@ public class BadboysScreen extends GuiScreen {
         if (search.getText().length() == 0 && !search.isFocused()) text("Rechercher un mod...", px + 126, py + 18, 0xFF6E6896);
 
         if (tab == 4) {
+            drawWaypoints();
+        } else if (tab == 5) {
             text("Pseudo : " + Minecraft.getMinecraft().getSession().getUsername(), px + 120, py + 90, WHITE);
             text("BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
         } else {
@@ -111,6 +113,23 @@ public class BadboysScreen extends GuiScreen {
         drawCenteredString(fontRendererObj, "Glisse les elements du HUD (hors du menu) pour les deplacer", width / 2, hy, 0xFFB9B3DC);
     }
 
+    private void drawWaypoints() {
+        int x0 = px + 120, cw = pw - 134;
+        Gui.drawRect(px + pw - 132, py + 50, px + pw - 14, py + 68, ACC_D);
+        drawCenteredString(fontRendererObj, "+ Ajouter ici", px + pw - 73, py + 55, WHITE);
+        int max = Math.max(1, (ph - 96) / 24);
+        for (int i = 0; i < Waypoints.LIST.size() && i < max; i++) {
+            Waypoints.Wp p = Waypoints.LIST.get(i);
+            int y = py + 84 + i * 24;
+            Gui.drawRect(x0, y, x0 + cw, y + 20, CARD);
+            border(x0, y, cw, 20, 0xFF2A2250);
+            text(p.name + "  (" + p.x + ", " + p.y + ", " + p.z + ")", x0 + 8, y + 6, WHITE);
+            Gui.drawRect(x0 + cw - 22, y + 2, x0 + cw - 2, y + 18, 0xFF5A1A2A);
+            drawCenteredString(fontRendererObj, "X", x0 + cw - 12, y + 6, WHITE);
+        }
+        if (Waypoints.LIST.isEmpty()) text("Aucun waypoint. Touche B ou bouton ci-dessus.", x0, py + 90, MUTE);
+    }
+
     @Override
     protected void mouseClicked(int mx, int my, int b) throws IOException {
         search.mouseClicked(mx, my, b);
@@ -118,6 +137,13 @@ public class BadboysScreen extends GuiScreen {
             if (in(mx, my, px + pw - 38, py + 12, 24, 20)) { mc.displayGuiScreen(null); return; }
             if (in(mx, my, px, py, pw, ph)) {
                 for (int i = 0; i < TABS.length; i++) if (in(mx, my, px + 8, py + 56 + i * 26, 92, 22)) { tab = i; scroll = 0; return; }
+                if (tab == 4) {
+                    if (in(mx, my, px + pw - 132, py + 50, 118, 18)) { Waypoints.addHere(mc); return; }
+                    int wx = px + 120, wcw = pw - 134;
+                    for (int i = 0; i < Waypoints.LIST.size(); i++)
+                        if (in(mx, my, wx + wcw - 22, py + 84 + i * 24 + 2, 20, 16)) { Waypoints.LIST.remove(i); Waypoints.save(); return; }
+                    return;
+                }
                 List<Module> v = visible();
                 for (int i = 0; i < v.size(); i++) {
                     int[] r = card(i);
