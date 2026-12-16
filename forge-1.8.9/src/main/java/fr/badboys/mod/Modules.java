@@ -193,6 +193,7 @@ public class Modules {
                 w = Math.max(100, max); h = Math.max(12, yy - y);
             }
         });
+        ALL.add(new Module("title", "Menu principal", "Ecran d'accueil Badboys", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(Minecraft mc) {
                 if (prevGamma < 0) prevGamma = mc.gameSettings.gammaSetting;

@@ -1,6 +1,8 @@
 package fr.badboys.mod;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -32,6 +34,12 @@ public class BadboysMod {
         MinecraftForge.EVENT_BUS.register(new Nametag());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Hud());
+    }
+
+    /** Remplace le menu principal de Minecraft par celui de Badboys. */
+    @SubscribeEvent
+    public void onGuiOpen(GuiOpenEvent e) {
+        if (e.gui != null && e.gui.getClass() == GuiMainMenu.class && Modules.isOn("title")) e.gui = new BadboysTitle();
     }
 
     @SubscribeEvent

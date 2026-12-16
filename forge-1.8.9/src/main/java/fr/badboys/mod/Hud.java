@@ -34,7 +34,7 @@ public class Hud {
             mc.fontRendererObj.drawStringWithShadow(s, x - w, y, 0xFFFFFFFF);
             GlStateManager.enableBlend();
             GlStateManager.color(1f, 1f, 1f, 1f);
-            mc.getTextureManager().bindTexture(Nametag.CROWN);
+            Nametag.bind(mc);
             Gui.drawModalRectWithCustomSizedTexture(x - w - 12, y - 1, 0, 0, 10, 10, 10, 10);
             y -= 12;
         }
