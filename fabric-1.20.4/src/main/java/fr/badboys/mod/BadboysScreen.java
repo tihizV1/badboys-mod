@@ -71,7 +71,7 @@ public class BadboysScreen extends Screen {
             c.drawTextWithShadow(textRenderer, TABS[i], px + 18, ty + 7, i == tab ? WHITE : 0xFFB9B3DC);
         }
         c.drawTextWithShadow(textRenderer, "BadBoys Client", px + 10, py + ph - 26, WHITE);
-        c.drawTextWithShadow(textRenderer, "v0.1.1", px + 10, py + ph - 15, MUTE);
+        c.drawTextWithShadow(textRenderer, "v0.3.0", px + 10, py + ph - 15, MUTE);
         c.fill(px + pw - 38, py + 12, px + pw - 14, py + 32, 0xFF120E26);
         c.drawBorder(px + pw - 38, py + 12, 24, 20, 0xFF2A2250);
         c.drawCenteredTextWithShadow(textRenderer, "X", px + pw - 26, py + 18, WHITE);
@@ -80,7 +80,7 @@ public class BadboysScreen extends Screen {
         if (tab == 4) { drawWaypoints(c); return; }
         if (tab == 5) {
             c.drawTextWithShadow(textRenderer, "Pseudo : " + client.getSession().getUsername(), px + 120, py + 90, WHITE);
-            c.drawTextWithShadow(textRenderer, "BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
+            c.drawTextWithShadow(textRenderer, "BadBoys Client v0.3.0", px + 120, py + 106, MUTE);
             return;
         }
         List<Module> v = visible();

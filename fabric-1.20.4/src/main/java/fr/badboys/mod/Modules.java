@@ -3,6 +3,9 @@ package fr.badboys.mod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.option.CloudRenderMode;
+import net.minecraft.client.option.GraphicsMode;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -187,6 +190,35 @@ public class Modules {
             }
         });
         ALL.add(new Module("title", "Menu principal", "Écran d'accueil Badboys", "Visuels", false, true, 0, 0) { });
+        ALL.add(new Module("fast", "Fast", "Mode FPS : tout au minimum", "Visuels", false, false, 0, 0) {
+            private boolean applied;
+            @Override public void tick(MinecraftClient mc) {
+                if (applied) return;
+                mc.options.getViewDistance().setValue(6);
+                mc.options.getSimulationDistance().setValue(5);
+                mc.options.getGraphicsMode().setValue(GraphicsMode.FAST);
+                mc.options.getParticles().setValue(ParticlesMode.MINIMAL);
+                mc.options.getEntityShadows().setValue(false);
+                mc.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
+                mc.options.getBiomeBlendRadius().setValue(0);
+                mc.options.getEntityDistanceScaling().setValue(0.5);
+                mc.options.getAo().setValue(false);
+                applied = true;
+            }
+            @Override public void onDisable(MinecraftClient mc) {
+                if (!applied) return;
+                mc.options.getViewDistance().setValue(12);
+                mc.options.getSimulationDistance().setValue(12);
+                mc.options.getGraphicsMode().setValue(GraphicsMode.FANCY);
+                mc.options.getParticles().setValue(ParticlesMode.ALL);
+                mc.options.getEntityShadows().setValue(true);
+                mc.options.getCloudRenderMode().setValue(CloudRenderMode.FANCY);
+                mc.options.getBiomeBlendRadius().setValue(2);
+                mc.options.getEntityDistanceScaling().setValue(1.0);
+                mc.options.getAo().setValue(true);
+                applied = false;
+            }
+        });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(MinecraftClient mc) {
                 if (prevGamma == null) prevGamma = mc.options.getGamma().getValue();
