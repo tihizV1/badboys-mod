@@ -49,7 +49,7 @@ public class BadboysMod {
         if (MENU_KEY.isPressed()) mc.displayGuiScreen(new BadboysScreen());
         if (WAYPOINT_KEY.isPressed()) Waypoints.addHere(mc);
         if (mc.thePlayer == null) return;
-        if (!(mc.entityRenderer.itemRenderer instanceof OldItemRenderer)) mc.entityRenderer.itemRenderer = new OldItemRenderer(mc);
+        OldItemRenderer.install(mc);
         Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }

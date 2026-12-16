@@ -2,6 +2,7 @@ package fr.badboys.mod;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -11,6 +12,7 @@ import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.MathHelper;
+import java.lang.reflect.Field;
 
 /**
  * Animations 1.7 : le coup d'épée reste visible quand tu bloques (block-hit),
@@ -19,6 +21,22 @@ import net.minecraft.util.MathHelper;
  */
 public class OldItemRenderer extends ItemRenderer {
     private final Minecraft mc;
+    private static Field field;
+
+    /**
+     * Remplace le dessinateur de main du jeu par celui-ci. Le champ est "final", donc on le retrouve par son type
+     * (fonctionne avec les noms de développement comme avec ceux du vrai jeu).
+     */
+    public static void install(Minecraft mc) {
+        try {
+            if (field == null) {
+                for (Field f : EntityRenderer.class.getDeclaredFields()) {
+                    if (f.getType() == ItemRenderer.class) { f.setAccessible(true); field = f; break; }
+                }
+            }
+            if (field != null && !(field.get(mc.entityRenderer) instanceof OldItemRenderer)) field.set(mc.entityRenderer, new OldItemRenderer(mc));
+        } catch (Exception ignored) { }
+    }
 
     public OldItemRenderer(Minecraft mc) {
         super(mc);
