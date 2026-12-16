@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = "badboys", name = "Badboys Mod", version = "0.1.1", clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
+@Mod(modid = "badboys", name = "Badboys Mod", version = "0.3.0", clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class BadboysMod {
     public static final KeyBinding MENU_KEY = new KeyBinding("Menu Badboys", Keyboard.KEY_RSHIFT, "Badboys");
 
@@ -49,6 +49,7 @@ public class BadboysMod {
         if (MENU_KEY.isPressed()) mc.displayGuiScreen(new BadboysScreen());
         if (WAYPOINT_KEY.isPressed()) Waypoints.addHere(mc);
         if (mc.thePlayer == null) return;
+        if (!(mc.entityRenderer.itemRenderer instanceof OldItemRenderer)) mc.entityRenderer.itemRenderer = new OldItemRenderer(mc);
         Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }

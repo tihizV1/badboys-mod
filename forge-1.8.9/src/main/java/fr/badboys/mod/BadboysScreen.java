@@ -79,7 +79,7 @@ public class BadboysScreen extends GuiScreen {
             text(TABS[i], px + 18, ty + 7, i == tab ? WHITE : 0xFFB9B3DC);
         }
         text("BadBoys Client", px + 10, py + ph - 26, WHITE);
-        text("v0.1.1", px + 10, py + ph - 15, MUTE);
+        text("v0.3.0", px + 10, py + ph - 15, MUTE);
         Gui.drawRect(px + pw - 38, py + 12, px + pw - 14, py + 32, 0xFF120E26);
         border(px + pw - 38, py + 12, 24, 20, 0xFF2A2250);
         drawCenteredString(fontRendererObj, "X", px + pw - 26, py + 18, WHITE);
@@ -92,7 +92,7 @@ public class BadboysScreen extends GuiScreen {
             drawWaypoints();
         } else if (tab == 5) {
             text("Pseudo : " + Minecraft.getMinecraft().getSession().getUsername(), px + 120, py + 90, WHITE);
-            text("BadBoys Client v0.1.1", px + 120, py + 106, MUTE);
+            text("BadBoys Client v0.3.0", px + 120, py + 106, MUTE);
         } else {
             List<Module> v = visible();
             for (int i = 0; i < v.size(); i++) {

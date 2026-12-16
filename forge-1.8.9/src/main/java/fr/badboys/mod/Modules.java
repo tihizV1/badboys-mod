@@ -194,6 +194,28 @@ public class Modules {
             }
         });
         ALL.add(new Module("title", "Menu principal", "Ecran d'accueil Badboys", "Visuels", false, true, 0, 0) { });
+        ALL.add(new Module("fast", "Fast", "Mode FPS : tout au minimum", "Visuels", false, false, 0, 0) {
+            private boolean applied;
+            @Override public void tick(Minecraft mc) {
+                if (applied) return;
+                mc.gameSettings.renderDistanceChunks = 6;
+                mc.gameSettings.fancyGraphics = false;
+                mc.gameSettings.particleSetting = 2;
+                mc.gameSettings.ambientOcclusion = 0;
+                mc.renderGlobal.loadRenderers();
+                applied = true;
+            }
+            @Override public void onDisable(Minecraft mc) {
+                if (!applied) return;
+                mc.gameSettings.renderDistanceChunks = 12;
+                mc.gameSettings.fancyGraphics = true;
+                mc.gameSettings.particleSetting = 0;
+                mc.gameSettings.ambientOcclusion = 2;
+                mc.renderGlobal.loadRenderers();
+                applied = false;
+            }
+        });
+        ALL.add(new Module("oldanim", "Animations 1.7", "Frappe en bloquant, manger en frappant", "Combat", false, true, 0, 0) { });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(Minecraft mc) {
                 if (prevGamma < 0) prevGamma = mc.gameSettings.gammaSetting;
