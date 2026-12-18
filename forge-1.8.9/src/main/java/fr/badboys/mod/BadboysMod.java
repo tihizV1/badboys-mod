@@ -29,6 +29,8 @@ public class BadboysMod {
         ClientRegistry.registerKeyBinding(FREELOOK_KEY);
         ClientRegistry.registerKeyBinding(WAYPOINT_KEY);
         Waypoints.load();
+        Cosmetics.init(new java.io.File(Minecraft.getMinecraft().mcDataDir, "config/badboys-cosmetics.json"));
+        MinecraftForge.EVENT_BUS.register(new CosmeticsRender());
         MinecraftForge.EVENT_BUS.register(new Freelook());
         MinecraftForge.EVENT_BUS.register(new Combat());
         MinecraftForge.EVENT_BUS.register(new Nametag());
@@ -50,6 +52,7 @@ public class BadboysMod {
         if (WAYPOINT_KEY.isPressed()) Waypoints.addHere(mc);
         if (mc.thePlayer == null) return;
         OldItemRenderer.install(mc);
+        Effects.tick(mc);
         Combat.tick(mc);
         for (Module m : Modules.ALL) if (m.enabled) m.tick(mc);
     }

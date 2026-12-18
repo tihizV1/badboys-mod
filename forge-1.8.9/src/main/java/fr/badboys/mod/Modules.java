@@ -216,6 +216,7 @@ public class Modules {
             }
         });
         ALL.add(new Module("oldanim", "Animations 1.7", "Frappe en bloquant, manger en frappant", "Combat", false, true, 0, 0) { });
+        ALL.add(new Module("cosmetics", "Cosmetiques", "Cape, ailes, chapeau, effets", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(Minecraft mc) {
                 if (prevGamma < 0) prevGamma = mc.gameSettings.gammaSetting;
