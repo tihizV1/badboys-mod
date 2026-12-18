@@ -219,6 +219,7 @@ public class Modules {
                 applied = false;
             }
         });
+        ALL.add(new Module("cosmetics", "Cosmétiques", "Cape, ailes, chapeau, effets", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("fullbright", "Fullbright", "Voir plus clair", "Visuels", false, false, 0, 0) {
             @Override public void tick(MinecraftClient mc) {
                 if (prevGamma == null) prevGamma = mc.options.getGamma().getValue();

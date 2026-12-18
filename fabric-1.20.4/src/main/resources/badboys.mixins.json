@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "fr.badboys.mod.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["PlayerLabelMixin", "SplashOverlayMixin", "CameraMixin", "EntityLookMixin", "MinecraftClientMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
