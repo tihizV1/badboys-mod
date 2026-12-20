@@ -1,0 +1,6 @@
+{ "schemaVersion": 1, "id": "badboys", "version": "${version}", "name": "Badboys Mod",
+  "description": "Mods PvP Badboys : Keystrokes, CPS, ToggleSprint, Fullbright.", "authors": ["Badboys"],
+  "environment": "client",
+  "mixins": ["badboys.mixins.json"],
+  "entrypoints": { "client": ["fr.badboys.mod.BadboysMod"] },
+  "depends": { "fabricloader": ">=0.15.0", "minecraft": "~1.20.4", "java": ">=17", "fabric-api": "*" } }
