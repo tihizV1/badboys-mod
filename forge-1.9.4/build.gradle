@@ -1,0 +1,19 @@
+plugins {
+  id 'java'
+  id 'gg.essential.loom' version '0.10.0.+'
+  id 'dev.architectury.architectury-pack200' version '0.1.3'
+}
+group = 'fr.badboys'
+version = '0.1.0'
+base { archivesName = 'badboys-mod' }
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+loom {
+  silentMojangMappingsLicense()
+  forge { pack200Provider.set(new dev.architectury.pack200.java.Pack200Adapter()) }
+}
+repositories { mavenCentral(); maven { url 'https://repo.essential.gg/repository/maven-public' } }
+dependencies {
+  minecraft 'com.mojang:minecraft:1.9.4'
+  mappings 'de.oceanlabs.mcp:mcp_stable:26-1.9.4'
+  forge 'net.minecraftforge:forge:1.9.4-12.17.0.2317-1.9.4'
+}
