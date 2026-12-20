@@ -1,6 +1,6 @@
 name: build
 on:
-  push: { branches: [main], tags: ['v*'] }
+  push: { branches: [main] }
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -28,12 +28,29 @@ jobs:
         working-directory: forge-1.8.9
       - uses: actions/upload-artifact@v4
         with: { name: mod-1.8.9, path: forge-1.8.9/badboys-mod-1.8.9.jar }
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [fabric, forge]
+  forge194:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 7.6.4 }
+      - run: gradle build && cp build/libs/badboys-mod-0.1.0.jar badboys-mod-1.9.4.jar
+        working-directory: forge-1.9.4
+      - uses: actions/upload-artifact@v4
+        with: { name: mod-1.9.4, path: forge-1.9.4/badboys-mod-1.9.4.jar }
+  publish:
+    needs: [fabric, forge, forge194]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - uses: softprops/action-gh-release@v2
-        with: { files: out/*.jar }
+      - name: Publier la release latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest out/*.jar --title "Derniere version" --notes "Build automatique" --latest
