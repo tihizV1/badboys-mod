@@ -24,7 +24,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 7.6.4 }
-            - run: (gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000) && cp build/libs/badboys-mod-0.1.0.jar badboys-mod-1.8.9.jar
+      - run: (gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000) && cp build/libs/badboys-mod-0.1.0.jar badboys-mod-1.8.9.jar
         working-directory: forge-1.8.9
       - uses: actions/upload-artifact@v4
         with: { name: mod-1.8.9, path: forge-1.8.9/badboys-mod-1.8.9.jar }
@@ -37,7 +37,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 7.6.4 }
-      - run: gradle build && cp build/libs/badboys-mod-0.1.0.jar badboys-mod-1.9.4.jar
+      - run: (gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000 || gradle build -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000) && cp build/libs/badboys-mod-0.1.0.jar badboys-mod-1.9.4.jar
         working-directory: forge-1.9.4
       - uses: actions/upload-artifact@v4
         with: { name: mod-1.9.4, path: forge-1.9.4/badboys-mod-1.9.4.jar }
