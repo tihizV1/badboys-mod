@@ -107,7 +107,7 @@ public class Modules {
         });
         ALL.add(new Module("ping", "Ping", "Ta latence en ms", "HUD", true, false, 220, 10) {
             @Override public void draw(Minecraft mc) {
-                NetworkPlayerInfo info = mc.getNetHandler() == null ? null : mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
+                NetworkPlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.thePlayer.getUniqueID());
                 box(mc, this, (info == null ? 0 : info.getResponseTime()) + " ms");
             }
         });
