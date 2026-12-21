@@ -1,6 +1,7 @@
 package fr.badboys.mod;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraft.client.settings.KeyBinding;
@@ -42,6 +43,7 @@ public class BadboysMod {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent e) {
         if (e.getGui() != null && e.getGui().getClass() == GuiMainMenu.class && Modules.isOn("title")) e.setGui(new BadboysTitle());
+        else if (e.getGui() != null && e.getGui().getClass() == GuiIngameMenu.class && Modules.isOn("pausemenu")) e.setGui(new BadboysPause());
     }
 
     @SubscribeEvent

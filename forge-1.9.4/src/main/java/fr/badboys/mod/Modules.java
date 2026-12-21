@@ -198,6 +198,7 @@ public class Modules {
                 w = Math.max(100, max); h = Math.max(12, yy - y);
             }
         });
+        ALL.add(new Module("pausemenu", "Menu pause", "Menu pause Badboys", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("title", "Menu principal", "Ecran d'accueil Badboys", "Visuels", false, true, 0, 0) { });
         ALL.add(new Module("fast", "Fast", "Mode FPS : tout au minimum", "Visuels", false, false, 0, 0) {
             private boolean applied;

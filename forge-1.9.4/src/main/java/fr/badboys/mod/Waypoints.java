@@ -36,6 +36,8 @@ public class Waypoints {
         try { Files.write(file().toPath(), GSON.toJson(LIST).getBytes(StandardCharsets.UTF_8)); } catch (Exception ignored) { }
     }
 
+    public static void addHereNow() { addHere(Minecraft.getMinecraft()); }
+
     public static void addHere(Minecraft mc) {
         if (mc.thePlayer == null) return;
         Wp p = new Wp();
