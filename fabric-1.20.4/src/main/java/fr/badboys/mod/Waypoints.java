@@ -29,6 +29,8 @@ public class Waypoints {
 
     public static void save() { try { Files.writeString(FILE, GSON.toJson(LIST)); } catch (Exception ignored) { } }
 
+    public static void addHereNow() { addHere(MinecraftClient.getInstance()); }
+
     public static void addHere(MinecraftClient mc) {
         if (mc.player == null) return;
         Wp p = new Wp();
